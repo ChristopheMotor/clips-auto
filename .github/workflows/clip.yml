@@ -1,10 +1,6 @@
 name: clips-auto
 
 on:
-  schedule:
-    - cron: "17 17 * * *"   # tous les jours ~18h17 (Paris, hiver)
-  push:
-    paths: ['*.py', '.github/workflows/*', 'streamers.txt']
   workflow_dispatch:
     inputs:
       n_clips:

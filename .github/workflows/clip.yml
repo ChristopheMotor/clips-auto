@@ -43,6 +43,11 @@ jobs:
             out/*.mp4
             out/*.txt
           retention-days: 7
+      - name: Publier les clips (release)
+        if: hashFiles('out/*.mp4') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "clips-${{ github.run_number }}" out/*.mp4 out/*.txt --title "Clips du $(date +%F)" --notes "Clips générés automatiquement"
       - name: Mémoriser les clips déjà faits
         run: |
           git config user.name "clips-bot"

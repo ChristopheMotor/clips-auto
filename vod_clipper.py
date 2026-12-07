@@ -95,8 +95,8 @@ def render(vod, start, i):
     font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     vf = ("[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5[bg];"
           "[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,"
-          f"drawtext=fontfile={font}:text='{hook}':fontcolor=white:fontsize=64:borderw=6:bordercolor=black:x=(w-text_w)/2:y=260,"
-          f"drawtext=fontfile={font}:text='@{vod['channel']}':fontcolor=white@0.8:fontsize=42:borderw=4:bordercolor=black:x=(w-text_w)/2:y=350,"
+          f"drawtext=fontfile={font}:text='{hook}':fontcolor=white:fontsize=64:borderw=6:bordercolor=black:x=(w-text_w)/2:y=260:enable='lt(t,4)',"
+          f"drawtext=fontfile={font}:text='@{vod['channel']}':fontcolor=white@0.8:fontsize=42:borderw=4:bordercolor=black:x=(w-text_w)/2:y=350:enable='lt(t,4)',"
           f"ass={ass}[v]")
     sh("ffmpeg", "-y", "-i", str(src), "-filter_complex", vf, "-map", "[v]", "-map", "0:a?", "-c:v", "libx264",
        "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out), timeout=900)

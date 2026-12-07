@@ -78,8 +78,10 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     # groupes de 3 mots, mot courant en jaune
     for i in range(0, len(words), 3):
         grp = words[i:i + 3]
+        nxt = words[i + 3]["start"] if i + 3 < len(words) else grp[-1]["end"] + 0.5
         for j, w in enumerate(grp):
-            end = grp[j + 1]["start"] if j + 1 < len(grp) else w["end"]
+            # le texte reste à l'écran jusqu'au groupe suivant (max 1,5 s de blanc)
+            end = grp[j + 1]["start"] if j + 1 < len(grp) else min(nxt, w["end"] + 1.5)
             txt = " ".join(("{\\c&H00FFFF&}" + x["w"].upper() + "{\\c&HFFFFFF&}") if k == j else x["w"].upper()
                            for k, x in enumerate(grp))
             lines.append(f"Dialogue: 0,{ts(w['start'])},{ts(end)},Sub,,0,0,0,,{{\\fad(0,0)}}{txt}")
@@ -94,7 +96,8 @@ def transcribe(video):
                          check=True, capture_output=True).stdout
     audio = np.frombuffer(raw, np.int16).astype(np.float32) / 32768.0
     model = WhisperModel("small", device="cpu", compute_type="int8")
-    segs, _ = model.transcribe(audio, language="fr", word_timestamps=True, vad_filter=True)
+    segs, _ = model.transcribe(audio, language="fr", word_timestamps=True, vad_filter=False,
+                              condition_on_previous_text=False)
     words = []
     for s in segs:
         for w in s.words or []:

@@ -1,6 +1,7 @@
 """VOD Twitch -> détection des moments forts (pics de son + réactions dans la transcription) -> TikToks."""
 import json, os, re, sys, subprocess, pathlib, datetime
 import numpy as np
+import layout
 import clipper  # réutilise transcribe / make_ass / caption / telegram
 
 ROOT = pathlib.Path(__file__).parent
@@ -92,14 +93,11 @@ def render(vod, start, i):
     ass = wd / "subs.ass"; clipper.make_ass(words, ass)
     hook = clipper.esc(hook_from(words)[:38])
     out = OUT / f"{vod['channel']}_{vod['id']}_{start}.mp4"
-    font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
-    vf = ("[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,boxblur=25:5[bg];"
-          "[0:v]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,"
-          f"drawtext=fontfile={font}:text='{hook}':fontcolor=white:fontsize=64:borderw=6:bordercolor=black:x=(w-text_w)/2:y=260:enable='lt(t,4)',"
-          f"drawtext=fontfile={font}:text='@{vod['channel']}':fontcolor=white@0.8:fontsize=42:borderw=4:bordercolor=black:x=(w-text_w)/2:y=350:enable='lt(t,4)',"
-          f"ass={ass}[v]")
-    sh("ffmpeg", "-y", "-i", str(src), "-filter_complex", vf, "-map", "[v]", "-map", "0:a?", "-c:v", "libx264",
-       "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out), timeout=900)
+    vf, mode = layout.build(src, ass, hook, vod["channel"])
+    print(f"[layout] {mode}")
+    sh("ffmpeg", "-y", "-i", str(src), "-filter_complex", vf + ";[0:a]loudnorm=I=-14:TP=-1.5[a]", "-map", "[v]",
+       "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21", "-c:a", "aac", "-b:a", "160k",
+       "-ar", "48000", "-movflags", "+faststart", str(out), timeout=900)
     return out, hook_from(words)
 
 

@@ -15,7 +15,7 @@ permissions:
 jobs:
   clip:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,7 +33,7 @@ jobs:
           N_CLIPS: ${{ github.event.inputs.n_clips || '3' }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python clipper.py
+        run: python vod_clipper.py
       - uses: actions/upload-artifact@v4
         with:
           name: clips-${{ github.run_number }}
@@ -45,6 +45,6 @@ jobs:
         run: |
           git config user.name "clips-bot"
           git config user.email "clips-bot@users.noreply.github.com"
-          git add state/posted.json
+          git add state/
           git diff --cached --quiet || git commit -m "clips du $(date +%F)"
           git push
